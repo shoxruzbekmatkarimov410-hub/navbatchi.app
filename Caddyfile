@@ -1,0 +1,28 @@
+# Mahalliy (klinika ichidagi) rejim. Server oldida turadi va kim nimani ocha olishini cheklaydi.
+# 192.168.10.0/24 xodimlar tarmog'i; install.sh uni STAFF_NET bilan almashtiradi.
+{
+    auto_https off
+}
+
+:80 {
+    # API hujjat oynasi ishlab turgan tizimda yopiq
+    @docs path /docs* /redoc* /openapi.json
+    respond @docs 404
+
+    # Xodimlar sahifalari va API'si faqat xodimlar tarmog'idan ochiladi
+    @staff_blocked {
+        path /reception* /doctor* /owner* /tv* /auth/* /queue* /me/* /doctors* /stats* /audit*
+        not remote_ip 192.168.10.0/24 127.0.0.1
+    }
+    respond @staff_blocked "Bu sahifa faqat klinika xodimlari tarmog'idan ochiladi" 403
+
+    reverse_proxy 127.0.0.1:8000
+}
+
+# --- BULUTLI rejim uchun (domen + internet). Yuqoridagi :80 blokini o'chirib, shuni yoqing:
+# klinika.sizningdomen.uz {
+#     @docs path /docs* /redoc* /openapi.json
+#     respond @docs 404
+#     reverse_proxy 127.0.0.1:8000
+# }
+# Caddy HTTPS sertifikatni o'zi oladi va yangilaydi.
