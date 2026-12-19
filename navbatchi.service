@@ -1,0 +1,18 @@
+[Unit]
+Description=Navbatchi (klinika navbat tizimi)
+After=network.target
+
+[Service]
+User=navbatchi
+Group=navbatchi
+WorkingDirectory=/opt/navbatchi
+ExecStart=/opt/navbatchi/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/navbatchi
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
